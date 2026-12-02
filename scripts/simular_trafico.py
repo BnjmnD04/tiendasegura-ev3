@@ -5,8 +5,7 @@ Prometheus/Grafana tengan incidentes que mostrar (evidencia de monitorización).
 Uso:   python scripts/simular_trafico.py            (objetivo http://localhost:5000)
        python scripts/simular_trafico.py --rondas 3
 
-Solo funciona contra localhost / 127.0.0.1. No uses nunca este script contra otros equipos.
-Solo usa la biblioteca estándar de Python.
+Solo funciona contra localhost / 127.0.0.1. 
 """
 import argparse
 import re
