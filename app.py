@@ -24,7 +24,7 @@ from urllib.parse import urlparse
 
 import requests
 from flask import Flask, abort, g, redirect, render_template_string, request, session
-from markupsafe import Markup
+from markupsafe import Markup, escape
 from prometheus_client import Counter
 from prometheus_flask_exporter import PrometheusMetrics
 from werkzeug.security import check_password_hash, generate_password_hash, safe_join
@@ -262,7 +262,9 @@ BASE = """
 
 
 def pagina(html):
-    return render_template_string(BASE, contenido=Markup(html), csrf_token=csrf_token)
+    # FIX A03: el contenido llega como Markup ya escapado; cualquier otro valor se escapa
+    contenido = html if isinstance(html, Markup) else escape(html)
+    return render_template_string(BASE, contenido=contenido, csrf_token=csrf_token)
 
 
 def _error(codigo, mensaje):
