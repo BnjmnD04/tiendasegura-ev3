@@ -7,7 +7,7 @@
 # ===========================================================================
 # base: dependencias de la aplicación
 # ===========================================================================
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -34,7 +34,7 @@ CMD ["python", "-m", "pytest", "-q", "tests"]
 # tools: análisis estático y de dependencias
 # ===========================================================================
 # Va en una etapa aparte para no mezclar sus dependencias con las de la app.
-FROM python:3.12-slim AS tools
+FROM python:3.15-slim AS tools
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN pip install bandit pip-audit
 WORKDIR /scan
