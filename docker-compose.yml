@@ -1,0 +1,54 @@
+# Entorno de "producción" local: aplicación + Prometheus + Grafana.
+# Los puertos se publican SOLO en 127.0.0.1: la versión vulnerable nunca debe quedar
+# accesible desde la red.
+# Las claves vienen del archivo .env (lo genera el pipeline o: copy .env.example .env).
+name: tiendasegura
+
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+      args:
+        APP_FILE: ${APP_FILE:-app.py}
+    image: tiendasegura:latest
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASS: ${ADMIN_PASS}
+      JPEREZ_PASS: ${JPEREZ_PASS}
+      MGONZALEZ_PASS: ${MGONZALEZ_PASS}
+      API_KEY_PAGOS: ${API_KEY_PAGOS:-}
+      APP_ENV: produccion-local
+    ports:
+      - "127.0.0.1:5000:5000"
+    networks: [tienda_net]
+    restart: unless-stopped
+    # La base de datos se crea al iniciar (init_db). Inicia siempre con "python app.py".
+
+  prometheus:
+    build: ./monitoring/prometheus
+    image: tiendasegura-prometheus:latest
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [tienda_net]
+    depends_on: [app]
+    restart: unless-stopped
+
+  grafana:
+    build: ./monitoring/grafana
+    image: tiendasegura-grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASS}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [tienda_net]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+networks:
+  tienda_net:
+    name: tiendasegura_net

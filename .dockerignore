@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.venv
+venv
+__pycache__
+*.pyc
+reports
+data
+docs
+scripts
+monitoring
+Jenkinsfile
+*.md

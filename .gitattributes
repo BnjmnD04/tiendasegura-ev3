@@ -1,0 +1,6 @@
+* text=auto
+# Los scripts que corren dentro de contenedores Linux deben quedar con saltos de línea LF
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.json text eol=lf

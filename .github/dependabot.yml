@@ -1,0 +1,33 @@
+# Dependabot: abre pull requests con actualizaciones de dependencias.
+# Activar en GitHub: Settings > Code security > Dependabot alerts / Dependabot security updates.
+version: 2
+updates:
+  # Librerías de Python (requirements.txt y requirements-dev.txt)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels: ["dependencies", "seguridad"]
+    commit-message:
+      prefix: "deps"
+
+  # Imagen base del Dockerfile (python:3.12-slim)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "docker"]
+
+  # Imágenes de Prometheus y Grafana
+  - package-ecosystem: "docker"
+    directory: "/monitoring/prometheus"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "docker"]
+
+  - package-ecosystem: "docker"
+    directory: "/monitoring/grafana"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencies", "docker"]

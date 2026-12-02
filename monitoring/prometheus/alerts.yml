@@ -1,0 +1,43 @@
+groups:
+  - name: tiendasegura-seguridad
+    rules:
+      - alert: AplicacionCaida
+        expr: up{job="tiendasegura"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "TiendaSegura no responde"
+          description: "Prometheus no puede leer /metrics de la aplicación hace más de 30 s."
+
+      - alert: PosibleFuerzaBrutaEnLogin
+        expr: increase(tiendasegura_login_fallido_total[2m]) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "Muchos logins fallidos"
+          description: "Más de 10 intentos de login fallidos en 2 minutos (posible fuerza bruta)."
+
+      - alert: ErroresDelServidor5xx
+        expr: sum(increase(flask_http_request_total{status=~"5.."}[2m])) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "Errores 5xx"
+          description: "Más de 3 respuestas 5xx en 2 minutos (posible explotación de una falla o error de la app)."
+
+      - alert: EntradasMaliciosasBloqueadas
+        expr: sum(increase(tiendasegura_entrada_bloqueada_total[2m])) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: "Entradas maliciosas bloqueadas"
+          description: "La aplicación bloqueó más de 5 entradas maliciosas en 2 minutos (SQLi/XSS/SSRF/traversal/CSRF/rate limit)."
+
+      - alert: AccesosDenegadosElevados
+        expr: sum(increase(tiendasegura_acceso_denegado_total[2m])) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "Muchos accesos denegados (403)"
+          description: "Más de 10 respuestas 403 en 2 minutos (posible enumeración o intento de escalada de privilegios)."
